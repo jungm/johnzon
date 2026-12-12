@@ -89,7 +89,6 @@
                 <argument>${project.version}</argument>
                 <argument>${site.path}</argument>
                 <argument>${site.javadoc}</argument>
-                <argument>${project.basedir}</argument>
               </arguments>
             </configuration>
           </execution>

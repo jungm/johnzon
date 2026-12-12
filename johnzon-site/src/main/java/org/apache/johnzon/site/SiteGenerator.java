@@ -58,7 +58,7 @@ public final class SiteGenerator {
             throw new IllegalArgumentException("Expected a site path such as /preview/");
         }
         final String javadoc = args[4].startsWith("/") ? root + args[4] : args[4];
-        final Map<String, String> config = Releases.detect(Path.of(args[5]), args[2]);
+        final Map<String, String> config = Releases.detect();
         final Configuration engine = new Configuration(Configuration.VERSION_2_3_34);
         engine.setDirectoryForTemplateLoading(source.resolve("templates").toFile());
         engine.setDefaultEncoding("UTF-8");

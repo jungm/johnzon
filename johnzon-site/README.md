@@ -31,7 +31,7 @@ build when moving or removing files to clear old pages from the output directory
 
 The module is part of the default reactor. Maven skips install and deploy
 for the website artifact. The existing Maven Site and SVN publishing flow
-remains in place while the community evaluates this prototype.
+remains available until the first production cutover.
 
 ## Where to edit
 
@@ -52,22 +52,34 @@ The reports page links to the existing Maven reports on johnzon.apache.org.
 
 ## Release versions
 
-A local build uses the highest stable `v2.x.y` and `v1.x.y` tags available in
-the checkout. With no tags, examples use the reactor version and downloads
-link to Apache's directory. Maven makes no network requests for release discovery.
+The build reads [Apache downloads](https://downloads.apache.org/johnzon/)
+and selects the highest stable 2.x and 1.x versions. It checks for both
+archives, checksums and signatures. Missing or incomplete listings fail the
+build. CI runs `johnzon-site/releases.sh` once and shares that pair through
+`JOHNZON_RELEASES` so the dependency examples and Javadoc stay in sync.
 
-For publication, resolve both lines once from the Apache distribution directory.
-The script checks that the binary and source archives, checksums and signatures
-are listed. It fails if either line is missing or incomplete.
+## Publishing on Apache infrastructure
 
-```sh
-export JOHNZON_RELEASES
-JOHNZON_RELEASES=$(./johnzon-site/releases.sh) || exit 1
-mvn -pl johnzon-site -am -DskipTests clean package
-```
+1. **Stage website** runs on pushes to `apache/johnzon`'s `master` branch.
+   Run it manually on `master` to pick up a release without a source change.
+   The build takes the site from `master` and Javadoc from the published 2.x
+   tag. A separate job pushes the result to `asf-staging`.
+2. Review [the staging site](https://johnzon.staged.apache.org/). Copy the
+   full staging commit SHA from the workflow summary.
+3. Run **Publish website** on `master` with that SHA. It verifies the staged
+   commit and fast-forwards `asf-site` to it. If staging has changed, review
+   the new version before publishing.
 
-The first version in `JOHNZON_RELEASES` is the current 2.x release. Use its
-`v` tag for aggregate Javadoc. The second version is the 1.x maintenance release.
+Both workflows skip forks. Pull requests run the existing Maven checks.
+The website branches contain `.asf.yaml` and the static files in `output/`.
+Only the jobs updating those branches have write access. They use the built-in
+GitHub token. The branch rules must permit these updates.
+
+Before the first production run, confirm the SVN revision in the staging
+workflow still covers the reports and archives to retain. The first
+[ASF Git publication](https://github.com/apache/infrastructure-asfyaml#publishing-a-branch-to-your-project-web-site)
+replaces the SVN subscription. Coordinate the cutover with the project and
+stop using `siteDeploy.sh` for this site.
 
 ## Preview deployments
 

@@ -31,7 +31,7 @@
         and JSON Processing <a href="https://jakarta.ee/specifications/jsonp/2.1/">(JSON-P 2.1)</a>.</p>
       <div class="intro-actions">
         <a class="btn" href="#quickstart">Get started <@icon "arrow"/></a>
-        <a class="release" href="${root}/download/"><@icon "download"/> Download<#if config.current?has_content> ${config.current}</#if></a>
+        <a class="release" href="${root}/download/"><@icon "download"/> Download ${config.release}</a>
       </div>
     </div>
   </div>
