@@ -20,38 +20,50 @@ package org.apache.johnzon.site;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
 import java.net.URI;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
-public final class Releases {
+final class Releases {
     private static final String DOWNLOADS = "https://downloads.apache.org/johnzon/";
 
     private Releases() {
         // Utility class
     }
 
-    // CI resolves the pair once so the website and the release Javadoc use the same version.
-    public static void main(final String[] args) throws IOException {
-        System.out.println(published());
+    static Map<String, String> detect(final Path target) throws IOException {
+        // When comparing builds, use the same release selection in each checkout.
+        final String shared = System.getenv("JOHNZON_RELEASE_FILE");
+        final Map<String, String> versions = shared == null ? published() : read(Path.of(shared));
+        final String current = versions.get("release");
+        Files.write(target.resolve("releases.properties"), List.of(
+                "release=" + current, "legacy=" + versions.get("legacy"), "tag=v" + current));
+        return versions;
     }
 
-    static Map<String, String> detect() throws IOException {
-        final String selected = System.getenv("JOHNZON_RELEASES");
-        final String versions = selected == null ? published() : selected;
-        if (!versions.matches("2\\.\\d+\\.\\d+ 1\\.\\d+\\.\\d+")) {
-            throw new IllegalArgumentException("Expected a published 2.x and 1.x version in JOHNZON_RELEASES");
+    static Map<String, String> read(final Path file) throws IOException {
+        final Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file)) {
+            properties.load(reader);
         }
-        final String[] pair = versions.split(" ");
-        return Map.of("release", pair[0], "legacy", pair[1]);
+        final String current = properties.getProperty("release", "");
+        final String legacy = properties.getProperty("legacy", "");
+        if (!current.matches("2\\.\\d+\\.\\d+") || !legacy.matches("1\\.\\d+\\.\\d+")) {
+            throw new IOException("Expected a published 2.x and 1.x version in " + file);
+        }
+        return Map.of("release", current, "legacy", legacy);
     }
 
-    private static String published() throws IOException {
+    private static Map<String, String> published() throws IOException {
         final String index = listing("");
         final String current = latest(index, 2);
         final String legacy = latest(index, 1);
@@ -65,7 +77,7 @@ public final class Releases {
                 }
             }
         }
-        return current + " " + legacy;
+        return Map.of("release", current, "legacy", legacy);
     }
 
     static String latest(final String index, final int major) {

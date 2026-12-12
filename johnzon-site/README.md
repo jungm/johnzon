@@ -55,8 +55,9 @@ a running service nor a separate frontend installation.
 The build reads [Apache downloads](https://downloads.apache.org/johnzon/)
 and selects the highest stable 2.x and 1.x versions. It checks for both
 archives, checksums and signatures. Missing or incomplete listings fail the
-build. CI runs `johnzon-site/releases.sh` once and shares that pair through
-`JOHNZON_RELEASES` so the dependency examples and Javadoc stay in sync.
+build. `Releases` writes both versions and the Git tag for Javadoc to
+`target/releases.properties`. To compare two builds with the same releases,
+set `JOHNZON_RELEASE_FILE` to the absolute path of the first build’s file.
 
 ## Publishing on Apache infrastructure
 
@@ -71,7 +72,9 @@ build. CI runs `johnzon-site/releases.sh` once and shares that pair through
    the new version before publishing.
 
 Both workflows skip forks. Pull requests run the existing Maven checks.
-The website branches contain `.asf.yaml` and the static files in `output/`.
+`SiteAssembly` copies the repository’s `.asf.yaml` to the root of each website
+branch. The `whoami` settings restrict publication to the matching branches.
+The static files go in `output/`.
 Only the jobs updating those branches have write access. They use the built-in
 GitHub token. The branch rules must permit these updates.
 
@@ -84,10 +87,17 @@ stop using `siteDeploy.sh` for this site.
 ## Preview deployments
 
 Set `-Dsite.path=/johnzon-site-proposal/` for a deployment below that path.
-Javadoc links default to the published API reference. To include a separately
-built release aggregate, set `-Dsite.javadoc=/apidocs/index.html` and copy the
-aggregate to `johnzon-site/target/site/apidocs/` after the build.
-Publish just the contents of `johnzon-site/target/site/`.
+Javadoc links default to the published API reference. For a self-contained
+preview, build with `-Dsite.javadoc=/apidocs/index.html`. Run the following
+from the repository root after building the release aggregate.
+
+```sh
+java -cp johnzon-site/target/classes org.apache.johnzon.site.SiteAssembly /path/to/release/target
+```
+
+This creates `johnzon-site/target/website/`. Passing the exported SVN snapshot
+directory as a second argument creates the ASF layout instead. Start with a
+clean Maven build before assembling again.
 
 ## Third-party assets
 

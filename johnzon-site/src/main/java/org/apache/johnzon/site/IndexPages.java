@@ -27,7 +27,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import jakarta.json.Json;
+import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonObject;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -65,7 +67,12 @@ public final class IndexPages {
                 Files.writeString(path, page.outerHtml());
             }
         }
-        Files.writeString(site.resolve("search.json"), index.build().toString());
+        final JsonArray entries = index.build();
+        Files.writeString(site.resolve("search.json"), entries.toString());
+        // Compare guide coverage independently of the deployment path and rendering order.
+        Files.write(site.resolveSibling("sections.tsv"), entries.getValuesAs(JsonObject.class).stream()
+                .map(entry -> entry.getString("url").substring(prefix.length()) + "\t" + entry.getString("title"))
+                .sorted().collect(Collectors.toList()));
     }
 
     private static void sections(final Element article, final JsonArrayBuilder index, final String url) {
