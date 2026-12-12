@@ -27,7 +27,7 @@ mvn -pl johnzon-site -am -DskipTests clean package
 Open `johnzon-site/target/site/` through a static HTTP server. For example,
 `python3 -m http.server 8080 --bind 127.0.0.1 --directory johnzon-site/target/site`
 serves the site at <http://127.0.0.1:8080/>. Rebuild after edits. Use a clean
-build when moving or removing files to clear old pages from the staging directory.
+build when moving or removing files to clear old pages from the output directory.
 
 The module is part of the default reactor. Maven skips install and deploy
 for the website artifact. The existing Maven Site and SVN publishing flow
@@ -35,22 +35,22 @@ remains in place while the community evaluates this prototype.
 
 ## Where to edit
 
-* `src/main/jbake/content/docs/mapper/index.adoc` is the AsciiDoc guide.
-  The other guides still use Markdown. Each guide lives in a directory
-  with an index file so links work with directory URLs.
-* `src/main/jbake/templates/` contains the FreeMarker layouts, homepage,
-  examples and navigation. `assets/` holds local CSS, JavaScript and fonts.
-* `src/main/jbake/jbake.properties` specifies the releases shown in downloads
-  and copyable dependencies. The reactor version can be a snapshot.
-* `GenerateReference` runs before JBake. It renders all four JSON-B outputs
-  and generates the Mapper guide's converter table from the local reactor.
-  The table checks both conversion directions with fixed sample values.
-  When adding an adapter, give it a sample in `sampleValues()`.
-* `IndexPages` builds the heading links and search index from rendered HTML.
-  Search for `java.util.UUID` and follow the result to the converter table.
+* Write pages in AsciiDoc under `src/main/site/content/`.
+  For example, `docs/core.adoc` becomes `/docs/core/`. Give headings stable
+  IDs for bookmarks. Use `link:{root}/docs/core/[Core]` for site links.
+* Edit the homepage and shared FreeMarker templates in `src/main/site/templates/`.
+  CSS, JavaScript, the logo and fonts live under `src/main/site/assets/`.
+* Update `src/main/site/site.properties` when a release ships. Dependency
+  examples use the release version, even on a snapshot branch.
 
-Generated inputs and HTML live under `target/`. The build needs neither
-a running service nor a separate frontend installation.
+Maven runs `SiteGenerator` once at package time. It reads the AsciidoctorJ
+section tree for navigation and search, then renders each page with FreeMarker.
+`ReferenceGenerator` uses the reactor's JSON-B implementation for the four
+homepage examples and checks the Mapper converters in both directions. Add
+a fixture to `sampleValues()` for each new converter. The Mapper guide places
+the table at `// generated converters`.
+
+The reports page links to the existing Maven reports on johnzon.apache.org.
 
 ## Preview deployments
 
@@ -63,6 +63,7 @@ Publish just the contents of `johnzon-site/target/site/`.
 ## Third-party assets
 
 DM Sans and Open Sans are distributed under the SIL Open Font License.
-See the license files in `src/main/jbake/assets/fonts/`. The build copies
-the selected PrismJS grammars and their MIT license from the WebJar into
-`target/site/js/`.
+See the license files in `src/main/site/assets/fonts/`. The `assets/js/`
+directory contains PrismJS 1.30.0 and its MIT license. To update the bundle,
+concatenate the minified core, markup, clike, java, json and kotlin components
+in that order and update the version header and license.

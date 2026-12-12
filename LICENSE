@@ -208,9 +208,9 @@ This product bundles Joni, which is available under a
 -----
 
 The Johnzon website includes DM Sans and Open Sans in
-johnzon-site/src/main/jbake/assets/fonts/. The SIL Open Font License
+johnzon-site/src/main/site/assets/fonts/. The SIL Open Font License
 and copyright notices are included there in OFL-DM-Sans.txt and OFL.txt.
 
 The generated website distributes PrismJS under the MIT license.
 Its copyright notice and license accompany the JavaScript in
-js/prism-LICENSE.txt.
+johnzon-site/src/main/site/assets/js/prism-LICENSE.txt.
