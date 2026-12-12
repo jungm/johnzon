@@ -31,7 +31,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import jakarta.json.Json;
+import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonObject;
 
 import freemarker.template.Configuration;
 import freemarker.template.Template;
@@ -58,7 +60,7 @@ public final class SiteGenerator {
             throw new IllegalArgumentException("Expected a site path such as /preview/");
         }
         final String javadoc = args[4].startsWith("/") ? root + args[4] : args[4];
-        final Map<String, String> config = Releases.detect();
+        final Map<String, String> config = Releases.detect(output.getParent());
         final Configuration engine = new Configuration(Configuration.VERSION_2_3_34);
         engine.setDirectoryForTemplateLoading(source.resolve("templates").toFile());
         engine.setDefaultEncoding("UTF-8");
@@ -97,7 +99,12 @@ public final class SiteGenerator {
             model.put("content", page.getValue());
             render(layout, model, "page.ftl", output.resolve(page.getKey()).resolve("index.html"));
         }
-        Files.writeString(output.resolve("search.json"), index.build().toString());
+        final JsonArray entries = index.build();
+        Files.writeString(output.resolve("search.json"), entries.toString());
+        // Compare guide coverage independently of the deployment path and rendering order.
+        Files.write(output.resolveSibling("sections.tsv"), entries.getValuesAs(JsonObject.class).stream()
+                .map(entry -> entry.getString("url").substring(root.length()) + "\t" + entry.getString("title"))
+                .sorted().collect(Collectors.toList()));
     }
 
     // Use the same section IDs and source boundaries for navigation and full-text search.

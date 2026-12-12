@@ -46,43 +46,32 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Resolve Apache downloads
-        id: releases
+      - name: Build website and resolve releases
+        id: site
         run: |
-          versions=$(johnzon-site/releases.sh)
-          echo "JOHNZON_RELEASES=$versions" >> "$GITHUB_ENV"
-          echo "tag=v${versions%% *}" >> "$GITHUB_OUTPUT"
-          echo "Johnzon releases · $versions" >> "$GITHUB_STEP_SUMMARY"
+          mvn -B -ntp -pl johnzon-site -am -DskipTests -Dsite.javadoc=/apidocs/index.html clean verify
+          cat johnzon-site/target/releases.properties >> "$GITHUB_OUTPUT"
 
-      - name: Build website
-        run: mvn -B -ntp -pl johnzon-site -am -DskipTests -Dsite.javadoc=/apidocs/index.html clean verify
-
-      - uses: actions/cache@v4
+      - name: Restore release Javadoc
         id: javadoc
+        uses: actions/cache@v4
         with:
-          path: apidocs
-          key: website-javadoc-${{ steps.releases.outputs.tag }}
+          path: release/target
+          key: johnzon-release-docs-${{ steps.site.outputs.tag }}
 
       - name: Check out the published release
         if: steps.javadoc.outputs.cache-hit != 'true'
         uses: actions/checkout@v6
         with:
-          ref: refs/tags/${{ steps.releases.outputs.tag }}
+          repository: apache/johnzon
+          ref: refs/tags/${{ steps.site.outputs.tag }}
           path: release
           persist-credentials: false
 
       - name: Build release Javadoc
         if: steps.javadoc.outputs.cache-hit != 'true'
         working-directory: release
-        run: |
-          mvn -B -ntp -DskipTests -Dmaven.javadoc.failOnError=false clean compile javadoc:aggregate
-          for dir in target/site/apidocs target/reports/apidocs; do
-            if [[ -s "$dir/index.html" ]]; then
-              cp -R "$dir" ../apidocs
-              break
-            fi
-          done
-          test -s ../apidocs/index.html
+        run: mvn -B -ntp -DskipTests -Dmaven.javadoc.failOnError=false clean compile javadoc:aggregate
 
       - name: Restore historical reports and archives
         id: history
@@ -101,22 +90,13 @@ jobs:
 
       - name: Assemble and verify staging
         run: |
-          mkdir -p website/output
-          cp johnzon-site/asf.yaml website/.asf.yaml
-          rsync -a --exclude=/apidocs/ history/ website/output/
-          cp -R johnzon-site/target/site/. website/output/
-          cp -R apidocs website/output/
-          cd website/output
-          grep -Fq "Download ${JOHNZON_RELEASES%% *}" index.html
-          grep -Fq "Johnzon ${JOHNZON_RELEASES%% *}" apidocs/index.html
-          grep -Fq '#built-in-converters' search.json
-          test -s changelog.html
-          test -s archives/0.7-incubating/index.html
+          java -cp johnzon-site/target/classes org.apache.johnzon.site.SiteAssembly release/target history
+          cat johnzon-site/target/releases.properties >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
           name: website
-          path: website/
+          path: johnzon-site/target/website/
           include-hidden-files: true
           retention-days: 1
 
