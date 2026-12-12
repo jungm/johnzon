@@ -26,5 +26,5 @@ The [ASF public website privacy policy](https://privacy.apache.org/policies/priv
 applies to the Apache Johnzon website. Server access logs can include your IP address,
 browser, operating system, request time, pages visited and referring address.
 
-This preview runs on GitHub Pages. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
-The preview loads fonts and scripts locally and does not use Google Analytics.
+For previews hosted on GitHub Pages, see the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+This site serves its own fonts and scripts and does not use Google Analytics.

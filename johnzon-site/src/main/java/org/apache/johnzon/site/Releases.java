@@ -19,50 +19,68 @@
 package org.apache.johnzon.site;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
-final class Releases {
+public final class Releases {
+    private static final String DOWNLOADS = "https://downloads.apache.org/johnzon/";
+
     private Releases() {
         // Utility class
     }
 
-    static Map<String, String> detect(final Path module, final String reactor) throws InterruptedException {
-        final String published = System.getenv("JOHNZON_RELEASES");
-        if (published != null) {
-            if (!published.matches("2\\.\\d+\\.\\d+ 1\\.\\d+\\.\\d+")) {
-                throw new IllegalArgumentException("Expected JOHNZON_RELEASES to contain a 2.x and a 1.x version");
-            }
-            return versions(published, reactor);
-        }
-        // Local previews never need network access. Source archives and shallow clones may have no tags.
-        String tags = "";
-        try {
-            final Process git = new ProcessBuilder("git", "tag", "--sort=-version:refname", "--list", "v[12].*")
-                    .directory(module.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-            final String output = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            if (git.waitFor() == 0) {
-                tags = output;
-            }
-        } catch (final IOException unavailable) {
-            // Git is optional when building the source distribution.
-        }
-        return versions(tags, reactor);
+    // CI resolves the pair once so the website and the release Javadoc use the same version.
+    public static void main(final String[] args) throws IOException {
+        System.out.println(published());
     }
 
-    // Both git tag and the publishing script supply stable versions in descending version order.
-    static Map<String, String> versions(final String candidates, final String reactor) {
-        String current = "";
-        String legacy = "";
-        for (final String token : candidates.split("\\s+")) {
-            final String version = token.replaceFirst("^v", "");
-            if (current.isEmpty() && version.matches("2\\.\\d+\\.\\d+")) {
-                current = version;
-            } else if (legacy.isEmpty() && version.matches("1\\.\\d+\\.\\d+")) {
-                legacy = version;
+    static Map<String, String> detect() throws IOException {
+        final String selected = System.getenv("JOHNZON_RELEASES");
+        final String versions = selected == null ? published() : selected;
+        if (!versions.matches("2\\.\\d+\\.\\d+ 1\\.\\d+\\.\\d+")) {
+            throw new IllegalArgumentException("Expected a published 2.x and 1.x version in JOHNZON_RELEASES");
+        }
+        final String[] pair = versions.split(" ");
+        return Map.of("release", pair[0], "legacy", pair[1]);
+    }
+
+    private static String published() throws IOException {
+        final String index = listing("");
+        final String current = latest(index, 2);
+        final String legacy = latest(index, 1);
+        for (final String version : List.of(current, legacy)) {
+            final String files = listing("johnzon-" + version + "/");
+            for (final String name : List.of("apache-johnzon-" + version + "-bin.zip", "johnzon-" + version + "-source-release.zip")) {
+                for (final String suffix : List.of("", ".asc", ".sha512")) {
+                    if (!files.contains("href=\"" + name + suffix + "\"")) {
+                        throw new IOException("Missing Apache download: " + name + suffix);
+                    }
+                }
             }
         }
-        return Map.of("current", current, "legacy", legacy, "release", current.isEmpty() ? reactor : current);
+        return current + " " + legacy;
+    }
+
+    static String latest(final String index, final int major) {
+        return Pattern.compile("href=\"johnzon-(" + major + "\\.(\\d+)\\.(\\d+))/\"").matcher(index).results()
+                .max(Comparator.comparingInt((MatchResult match) -> Integer.parseInt(match.group(2)))
+                        .thenComparingInt(match -> Integer.parseInt(match.group(3))))
+                .orElseThrow(() -> new IllegalStateException("No published Johnzon " + major + ".x release")).group(1);
+    }
+
+    private static String listing(final String path) throws IOException {
+        final URLConnection connection = URI.create(DOWNLOADS + path).toURL().openConnection();
+        connection.setConnectTimeout(10000);
+        connection.setReadTimeout(30000);
+        try (InputStream input = connection.getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 }
