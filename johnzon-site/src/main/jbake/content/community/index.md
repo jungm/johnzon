@@ -22,6 +22,8 @@ status=published
   under the License.
 -->
 
+Apache Johnzon is a top-level project of the Apache Software Foundation.
+
 ## Ask a question
 
 Email [dev@johnzon.apache.org](mailto:dev@johnzon.apache.org) for help with
@@ -60,3 +62,19 @@ and [Javadoc](/apidocs/index.html).
 
 [How the ASF works](https://www.apache.org/foundation/how-it-works.html) explains how
 Apache projects make decisions and elect committers.
+
+You can also clone from ASF GitBox over HTTPS.
+
+```console
+git clone https://gitbox.apache.org/repos/asf/johnzon.git
+```
+
+Anyone can clone the repository. Committers can push using their ASF credentials.
+See the [Git documentation](https://git-scm.com/documentation) for clone options
+and proxy configuration behind a firewall.
+
+## Project information
+
+Browse the [changelog](https://johnzon.apache.org/changelog.html) or the
+[project information and reports](/reports/) from the published Maven site.
+See the [privacy policy](/privacy-policy/) for information about the website.

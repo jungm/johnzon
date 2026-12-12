@@ -44,7 +44,35 @@ try (Mapper mapper = new MapperBuilder().build()) {
 }
 ----
 
+For stream-based I/O, pass the streams directly to the mapper.
+
+[source,java]
+----
+try (Mapper mapper = new MapperBuilder().build()) {
+    Book book = mapper.readObject(inputStream, Book.class);
+    mapper.writeObject(book, outputStream);
+}
+----
+
+With the values above, the JSON object has two properties.
+
+[source,json]
+----
+{"title":"Dune","year":1965}
+----
+
 Configure the mapper once with `MapperBuilder`, or annotate individual properties.
+
+[#numeric-limits]
+== Numeric limits
+
+`MapperBuilder.setMaxBigDecimalScale(int)` controls the absolute scale limit.
+In the development branch, `MapperBuilder.setMaxNumberLength(int)` limits
+numeric text read by the default reader and the built-in `BigInteger` and
+`BigDecimal` string adapters. The default is 1000 characters unless set via
+`org.apache.johnzon.max-number-length`. Configure supplied reader factories
+and custom converters separately. Quoted numbers must also fit the reader's
+string length limit.
 
 [#annotations]
 == Annotations
@@ -80,7 +108,8 @@ Choose the converter by the JSON representation you need.
 - `ObjectConverter.Writer` writes a Java object as JSON.
 - `ObjectConverter.Codec` combines a reader and a writer.
 
-For example, this converter reads and writes dates in ISO format.
+Use a reader, writer or codec when the conversion changes the structure of the JSON.
+For a single string value, this converter reads and writes dates in ISO format.
 
 [source,java]
 ----
@@ -113,7 +142,7 @@ public class Book {
 
 By default, the mapper rejects class names from JSON. Register
 `ClassConverter` explicitly to allow specific classes. Its first argument lists
-exact names and the second lists permitted prefixes. This example allows only
+exact names and the second lists permitted prefixes. Both lists are empty by default. This example allows only
 `com.company.handler.Default`. Johnzon 2.2.0 still supports `addConverter`
 for existing converters, though it marks the method as deprecated.
 

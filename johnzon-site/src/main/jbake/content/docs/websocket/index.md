@@ -22,6 +22,7 @@ status=published
   under the License.
 -->
 
+Johnzon integrates with the Java WebSocket API (JSR 356) through codecs.
 Register an encoder for messages an endpoint sends and a decoder for messages
 it receives. Choose the pair that matches your Java message type.
 
@@ -29,7 +30,7 @@ it receives. Choose the pair that matches your Java message type.
 
 | Message type | Package | Encoders and decoders |
 |--------------|---------|-----------------------|
-| JSON-P | `org.apache.johnzon.websocket.jsr` | `JsrObjectEncoder` and `JsrObjectDecoder` for `JsonObject`. Use the `JsrArray` or `JsrStructure` pair for arrays or either structure. |
+| JSON-P | `org.apache.johnzon.websocket.jsr` | `JsrObjectEncoder` and `JsrObjectDecoder` for `JsonObject`. Use `JsrArrayEncoder` and `JsrArrayDecoder` for `JsonArray`, or `JsrStructureEncoder` and `JsrStructureDecoder` for any `JsonStructure`. |
 | [Mapper](/docs/mapper/) | `org.apache.johnzon.websocket.mapper` | `JohnzonTextEncoder` and `JohnzonTextDecoder` |
 | [JSON-B](/docs/jsonb/) | `org.apache.johnzon.websocket.jsonb` | `JsonbTextEncoder` and `JsonbTextDecoder` |
 

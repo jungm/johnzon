@@ -58,6 +58,28 @@ or `javax.json.bind`. It implements JSON-P 1.1 and JSON-B 1.0.
 
 </details>
 
+## Maven dependencies
+
+For Jakarta EE 10, use these API dependencies when the server already supplies
+the implementation. For a standalone application, use the default `compile`
+scope and add the [Johnzon implementation](/docs/#add-johnzon-to-your-build).
+The Java EE 8 dependencies are listed under [Johnzon 1.3.x](#johnzon-13x).
+
+```xml
+<dependency>
+  <groupId>jakarta.json</groupId>
+  <artifactId>jakarta.json-api</artifactId>
+  <version>2.1.3</version>
+  <scope>provided</scope>
+</dependency>
+<dependency>
+  <groupId>jakarta.json.bind</groupId>
+  <artifactId>jakarta.json.bind-api</artifactId>
+  <version>3.0.0</version>
+  <scope>provided</scope>
+</dependency>
+```
+
 ## Verifying releases
 
 Compare the archive’s SHA-512 checksum with the published value. Verify its
@@ -69,4 +91,6 @@ explains how to check the signing key and signature.
 
 The [Apache archives](https://archive.apache.org/dist/johnzon/) contain previous releases.
 For Jakarta EE 9, use the `jakarta` classifier on the 1.2.x artifacts.
-Johnzon 1.0.x targets Java EE 7 and has reached end of life.
+Johnzon 1.0.x targeted Java EE 7 with JSON-P 1.0 and an early implementation
+of JSON-B 1.0. It has reached end of life. Johnzon 1.x uses `javax` packages.
+Switching to 2.x requires changing imports to `jakarta`.

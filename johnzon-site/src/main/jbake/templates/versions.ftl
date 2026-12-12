@@ -22,7 +22,7 @@
     <tbody>
       <tr><td>2.x</td><td><code>jakarta.*</code></td><td>JSON-P 2.1, JSON-B 3.0</td><td>Jakarta EE 10+</td></tr>
       <tr><td>1.3.x / 1.2.x</td><td><code>javax.*</code></td><td>JSON-P 1.1, JSON-B 1.0</td><td>Java EE 8</td></tr>
-      <tr><td>1.0.x (end of life)</td><td><code>javax.*</code></td><td>JSON-P 1.0</td><td>Java EE 7</td></tr>
+      <tr><td>1.0.x (end of life)</td><td><code>javax.*</code></td><td>JSON-P 1.0, preliminary JSON-B 1.0</td><td>Java EE 7</td></tr>
     </tbody>
   </table>
 </div>

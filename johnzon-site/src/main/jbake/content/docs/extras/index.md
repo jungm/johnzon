@@ -46,9 +46,33 @@ try (var factory = new JsonSchemaValidatorFactory();
 }
 ```
 
+Check `result.isSuccess()` for the verdict and `result.getErrors()` for details.
 This validator does not support schema references,
 `dependencies`, `propertyNames`, `if`/`then`/`else`, `allOf`/`anyOf`/`oneOf`/`not`, or
 `format` validations.
+
+### Fail fast validation
+
+The validator normally evaluates every keyword and collects all errors.
+For untrusted documents, the development branch supports `setFailFast(true)`
+on `JsonSchemaValidatorFactory`. This option is absent from Johnzon 2.2.0.
+
+```java
+try (var factory = new JsonSchemaValidatorFactory()) {
+    factory.setFailFast(true);
+    try (var validator = factory.newInstance(schema)) {
+        ValidationResult result = validator.apply(document);
+        System.out.println(result.isSuccess());
+    }
+}
+```
+
+The validator checks structural constraints such as `type`, `minItems`,
+`maxItems`, `minLength`, `maxLength` and `pattern` before `items`,
+`uniqueItems` and nested `properties`. It stops at the first failing keyword,
+skipping any remaining subtrees. The verdict stays the same, but the result
+contains only errors from that keyword. The comparator-based `uniqueItems`
+check takes O(n log n) time in the worst case and avoids hash collisions.
 
 ## JSON Logic
 
@@ -74,6 +98,18 @@ var expression = Json.createObjectBuilder()
         .add("+", Json.createArrayBuilder().add(2).add(3))
         .build();
 JsonValue result = logic.apply(expression, JsonValue.EMPTY_JSON_ARRAY);
+```
+
+The `merge` operator flattens the input arrays by one level. This expression
+returns `[1,2,3,"4"]`.
+
+```java
+var merge = Json.createObjectBuilder()
+        .add("merge", Json.createArrayBuilder()
+                .add(Json.createArrayBuilder().add(1).add(2))
+                .add(3).add("4"))
+        .build();
+JsonValue merged = logic.apply(merge, JsonValue.EMPTY_JSON_ARRAY);
 ```
 
 Johnzon adds `jsonpatch`, `jsonmergediff` and `jsonmergepatch` to the standard
@@ -139,6 +175,10 @@ Register these serializers and deserializers through annotations.
 
 ## OSGi JAX-RS Whiteboard
 
+Johnzon artifacts are OSGi bundles. The `johnzon-osgi` module adds Whiteboard and CDI integration.
+
+### JAX-RS JSON-B
+
 Use `johnzon-osgi` to register JSON-B readers and writers with
 [OSGi JAX-RS Whiteboard](https://osgi.org/specification/osgi.cmpn/7.0.0/service.jaxrs.html)
 applications. They handle `application/json` by default. Configure them in
@@ -165,7 +205,13 @@ Configuration Admin under PID `org.apache.johnzon.jaxrs.jsonb`.
 | `polymorphic.deserialization.predicate` | Classes for polymorphic deserialization | String | empty |
 | `polymorphic.discriminator` | JSON property that identifies the type | String | empty |
 
-For [OSGi CDI Integration](https://osgi.org/specification/osgi.enterprise/7.0.0/service.cdi.html),
+### CDI
+
+JSON-B uses CDI for caching. For [OSGi CDI Integration](https://osgi.org/specification/osgi.enterprise/7.0.0/service.cdi.html),
 the module registers a `jakarta.enterprise.inject.spi.Extension` service with
-`osgi.cdi.extension=JavaJSONB`. Apache Aries CDI loads this extension automatically
+`osgi.cdi.extension=JavaJSONB`.
+
+### Implicit extensions
+
+Apache Aries CDI loads this extension automatically
 because it declares `aries.cdi.extension.mode=implicit`.

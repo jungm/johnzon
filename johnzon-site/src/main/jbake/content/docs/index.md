@@ -22,6 +22,11 @@ status=published
   under the License.
 -->
 
+Apache Johnzon is a top-level project of the Apache Software Foundation.
+It implements [Jakarta JSON Processing 2.1](https://jakarta.ee/specifications/jsonp/2.1/)
+and [Jakarta JSON Binding 3.0](https://jakarta.ee/specifications/jsonb/3.0/).
+The project also provides an object mapper and integrations for JAX-RS and WebSocket.
+
 Use Johnzon 2.x with Java 11 or later and the `jakarta.*` APIs. For projects that still import `javax.json`, see [Choosing a version](#choosing-a-version).
 
 ## Add Johnzon to your build

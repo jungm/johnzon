@@ -63,6 +63,21 @@ var factory = Json.createGeneratorFactory(Map.of(
 | `org.apache.johnzon.default-char-buffer-generator` | int | Generator buffer length in characters. Must be positive. Defaults to 65,536. |
 | `org.apache.johnzon.boundedoutputstreamwriter` | int | A positive value sets the buffer size for Johnzon’s bounded writer. Otherwise the generator uses `OutputStreamWriter`. |
 
+The generator flushes less often with a larger character buffer. When writing to
+an output stream, the bounded writer reserves extra space for character encoding.
+Use `QUEUE` for pooled buffers. `BY_INSTANCE` allocates a fresh buffer for each
+use. `SINGLETON` shares a single buffer and cannot grow on overflow.
+
+### JsonParserFactory and JsonReaderFactory
+
+Set `org.apache.johnzon.max-string-length` on the factory to limit the number
+of characters in a JSON string. The default is 262144.
+
+In the development branch, `org.apache.johnzon.max-number-length` also limits
+a JSON number to 1000 characters by default, including the sign, decimal point
+and exponent. Set a positive integer in the factory configuration or use the
+same system property to change the default. See [numeric limits](/security/#biginteger-and-bigdecimal).
+
 ## JSON Pointer and `/-`
 
 Use `/-` to append an element to an array. To read, replace or remove the last
@@ -77,3 +92,8 @@ var updated = Json.createPointer("/-").add(titles, Json.createValue("Solaris"));
 Johnzon 1.x also accepted `/-` for operations on the last element unless you
 installed `johnzon-jsonp-strict`. Since 2.0, Core enforces the JSON-P rules
 and the separate strict module is no longer available.
+
+On the 1.x line, use `org.apache.johnzon:johnzon-jsonp-strict` at the same
+version as Core to restrict `/-` to addition. In versions with the
+`JsonPointerFactory` service, a custom implementation with a higher ordinal
+takes precedence over the built-in factory.

@@ -41,6 +41,7 @@ try (var jsonb = JsonbBuilder.create()) {
 
 ## Johnzon-specific configuration
 
+See `org.apache.johnzon.jsonb.JohnzonBuilder` for the implementation.
 Pass Johnzon properties to `JsonbConfig.setProperty`. For example, to reject
 input with a field that has no matching Java property, use this configuration.
 
@@ -54,13 +55,16 @@ try (var jsonb = JsonbBuilder.create(config)) {
 
 | Property | Effect |
 |----------|--------|
+| `johnzon.max-big-decimal-scale` | Maximum absolute scale for built-in `BigDecimal` conversions. Default `1000`. |
+| `org.apache.johnzon.max-string-length` | Maximum characters in a string when using Johnzon JSON-P. Default `262144`. |
+| `org.apache.johnzon.max-number-length` | Development branch. Limit numeric text to 1000 characters by default. Overrides the system property for this JSON-B instance, including the default big-number string adapters. |
 | `johnzon.interfaceImplementationMapping` | `Map<Class, Class>` mapping interfaces to implementations for deserialization. |
 | `johnzon.use-big-decimal-for-object` | Use `BigDecimal` for untyped numbers (`Object`). Set `false` to choose a type based on the number’s size. Default `true`. |
 | `johnzon.support-enum-container-deserialization` | Allow `EnumMap`/`EnumSet` instantiation. Default `true`. |
 | `johnzon.attributeOrder` | `Comparator` instance sorting properties by name. |
 | `johnzon.deduplicateObjects` | Reuse instances when the same object occurs more than once. |
 | `johnzon.supportsPrivateAccess` | Use private constructors/methods carrying `@JsonbCreator`. |
-| `johnzon.fail-on-unknown-properties` | Reject unknown JSON properties. |
+| `johnzon.fail-on-unknown-properties` | Reject unknown JSON properties, similar to `jsonb.fail-on-unknown-properties`. |
 | `johnzon.readAttributeBeforeWrite` | Append to an existing collection when reading JSON. |
 | `johnzon.autoAdjustBuffer` | Resize internal string buffers as needed. |
 | `johnzon.serialize-value-filter` | Filter to skip serializing some values. |
@@ -78,7 +82,8 @@ For JAX-RS endpoints, register
 With `johnzon-core`, the provider can throw
 `jakarta.ws.rs.core.NoContentException` for an empty request body.
 The default depends on the JAX-RS API version. Set
-`throwNoContentExceptionOnEmptyStreams` to override it.
+`throwNoContentExceptionOnEmptyStreams` to override it. JAX-RS 1.0 allowed a provider to choose the exception.
+JAX-RS 2.x requires `NoContentException` for an empty body that cannot be read.
 
 ## Integration with JsonValue
 

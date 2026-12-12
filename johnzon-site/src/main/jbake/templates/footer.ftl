@@ -33,6 +33,8 @@
         <ul>
           <li><a href="https://github.com/apache/johnzon">GitHub</a></li>
           <li><a href="https://issues.apache.org/jira/browse/JOHNZON">Issue tracker</a></li>
+          <li><a href="/reports/">Project reports</a></li>
+          <li><a href="/vulnerabilities/">Known vulnerabilities</a></li>
           <li><a href="/apidocs/index.html">Javadoc</a></li>
         </ul>
       </nav>

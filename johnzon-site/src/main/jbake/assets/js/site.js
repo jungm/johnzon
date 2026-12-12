@@ -16,6 +16,62 @@
   specific language governing permissions and limitations
   under the License.
 */
+// Keep bookmarks to the old single-page guide and security advisories working.
+const oldSections = new Map([
+  ['Status', 'docs/'],
+  ['Get_started', 'docs/#add-johnzon-to-your-build'],
+  ['Core_.28stable.29', 'docs/core/'],
+  ['Johnzon_Factory_Configurations', 'docs/core/#factory-configuration'],
+  ['JsonGeneratorFactory', 'docs/core/#jsongeneratorfactory'],
+  ['JsonParserFactory_and_JsonReaderFactory', 'docs/core/#jsonparserfactory-and-jsonreaderfactory'],
+  ['JSON-P_Strict_Compliance_.28stable.29', 'docs/core/#json-pointer-and--'],
+  ['Mapper_.28stable.29', 'docs/mapper/'],
+  ['AccessMode', 'docs/mapper/#access-modes'],
+  ['Mapping_java.lang.Class', 'docs/mapper/#mapping-javalangclass'],
+  ['JAX-RS_.28stable.29', 'docs/jaxrs/'],
+  ['TomEE_Configuration', 'docs/jaxrs/#tomee-configuration'],
+  ['JSON-B_.28JSON-B_3.0_compliant.29', 'docs/jsonb/'],
+  ['Integration_with_JsonValue', 'docs/jsonb/#integration-with-jsonvalue'],
+  ['Websocket', 'docs/websocket/'],
+  ['JSON-P_integration', 'docs/websocket/#codecs'],
+  ['Mapper_integration', 'docs/websocket/#mapper-endpoints'],
+  ['JSON-B_integration', 'docs/websocket/#codecs'],
+  ['Sample', 'docs/websocket/#json-p-endpoints'],
+  ['JSON-P_Samples', 'docs/websocket/#json-p-endpoints'],
+  ['WebSocket_Samples', 'docs/websocket/#mapper-endpoints'],
+  ['JSON-B_Extra', 'docs/extras/#json-b-extras'],
+  ['Polymorphism', 'docs/extras/#json-b-extras'],
+  ['JSON_Schema', 'docs/extras/#json-schema'],
+  ['Fail_fast_validation', 'docs/extras/#fail-fast-validation'],
+  ['JSON_Logic', 'docs/extras/#json-logic'],
+  ['OSGi_JAX-RS_Whiteboard', 'docs/extras/#osgi-jax-rs-whiteboard'],
+  ['JAX-RS_JSON-B', 'docs/extras/#jax-rs-json-b'],
+  ['CDI', 'docs/extras/#cdi'],
+  ['Implicit_Extensions', 'docs/extras/#implicit-extensions'],
+  ['BigInteger_and_Java', 'security/#biginteger-and-bigdecimal'],
+  ['BigDecimal_and_BigInteger', 'security/#biginteger-and-bigdecimal'],
+  ['JSON_Schema_validation', 'security/#json-schema-validation'],
+  ['Maven_Dependencies', 'download/#maven-dependencies'],
+  ['KEYS_for_verifying_Apache_releases', 'download/#verifying-releases'],
+  ['Johnzon-2.x', 'download/#johnzon-2x'],
+  ['Binaries', 'download/#johnzon-2x'],
+  ['Source', 'download/#johnzon-2x'],
+  ['Johnzon-1.3.x', 'download/#johnzon-13x'],
+  ['Johnzon-1.0.x', 'download/#older-releases'],
+  ['APIs_for_Johnzon-2.x_.28Jakarta_EE_10.2B.2B.29', 'download/#maven-dependencies'],
+  ['APIs_for_Johnzon-1.2.x_and_1.3.x_.28JavaEE_8.29', 'download/#johnzon-13x'],
+  ['a.40JohnzonIgnore', 'docs/mapper/#johnzonignore'],
+  ['a.40JohnzonConverter', 'docs/mapper/#johnzonconverter'],
+  ['a.40JohnzonProperty', 'docs/mapper/#johnzonproperty'],
+  ['a.40JohnzonAny', 'docs/mapper/#johnzonany'],
+  ['CVE-2026-71253:_ClassConverter_loads_.26_static-initializes_an_attacker-named_class_from_untrusted_JSON', 'vulnerabilities/#cve-2026-71253'],
+  ['CVE-2023-33008:_Prevent_inefficient_internal_conversion_from_BigDecimal_at_large_scale', 'vulnerabilities/#cve-2023-33008'],
+]);
+const destination = oldSections.get(location.hash.slice(1));
+if (destination) {
+  location.replace(new URL(destination, document.querySelector('.brand').href));
+}
+
 /* Highlight code locally. Keep a span per line for field matching and line numbers. */
 for (const code of document.querySelectorAll('pre code')) {
   const language = code.className.replace('language-', '');

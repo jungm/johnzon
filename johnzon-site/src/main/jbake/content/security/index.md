@@ -30,8 +30,9 @@ Johnzon version and the steps to reproduce the problem. Keep details off public
 trackers and mailing lists while the [Apache Security Team](https://www.apache.org/security/)
 reviews your report.
 
-For published issues, check the [Johnzon security advisories](https://security.apache.org/projects/johnzon/).
-Ask about patches or configuration on the [developer mailing list](/community/).
+[Known vulnerabilities](/vulnerabilities/) lists affected versions and fixes.
+For the Apache advisory index, see [Johnzon security advisories](https://security.apache.org/projects/johnzon/).
+Ask about configuration, affected applications, published issues, patches or new releases on the [developer mailing list](/community/).
 Report other bugs in [Jira](https://issues.apache.org/jira/browse/JOHNZON).
 
 ## Hardening notes
@@ -42,6 +43,27 @@ Converting a `BigDecimal` with an extreme scale to a `BigInteger` can consume
 substantial CPU time. Limit the range and scale of numbers you accept. If you
 need to validate very large values before conversion, read them as strings first.
 Use a bounded numeric type such as `long` when it covers the range you need.
+
+The default absolute scale limit is 1000. Set `johnzon.max-big-decimal-scale`
+as a system property or configure `JsonProviderImpl#setMaxBigDecimalScale`,
+`MapperBuilder#setMaxBigDecimalScale` or the JSON-B property of the same name.
+A separately configured JSON-P provider and Mapper can enforce different limits.
+Input must satisfy both.
+
+Scale and length are independent. In the development branch,
+`org.apache.johnzon.max-number-length` limits the length of numeric tokens,
+including the sign, decimal point and exponent. The default is 1000 characters.
+For quoted numbers, the reader also enforces `org.apache.johnzon.max-string-length`.
+Configure custom adapters and reader factories separately. Enforce an overall
+input size limit and validate precision and range for your application.
+
+### JSON Schema validation
+
+For untrusted inputs, use `JsonSchemaValidatorFactory#setFailFast(boolean)`
+with `true` in versions that support it. Cheap checks run before recursive
+validation. Stopping at the first failing keyword reduces the work and the
+number of errors reported without changing the verdict.
+See [fail fast validation](/docs/extras/#fail-fast-validation).
 
 ### Deserializing java.lang.Class
 

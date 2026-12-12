@@ -40,13 +40,15 @@ register the corresponding `Wildcard` class, such as `WildcardJsrProvider`. Thes
 variants accept `*/json`, `*/*+json`, `*/x-json`, `*/javascript` and
 `*/x-javascript`.
 
-To make `JsrProvider` throw `NoContentException` on an empty request body, set
+When JSON, XML and plain text share a resource, prefer the narrower providers
+to avoid matching a non-JSON request. With `johnzon-core`, the Mapper providers
+preserve their legacy empty-body behavior. To make `JsrProvider` throw `NoContentException` on an empty request body, set
 the system property `johnzon.jaxrs.jsr.throwNoContentExceptionOnEmptyStreams` to
 `true`.
 
 ## TomEE configuration
 
-Apache TomEE uses Johnzon as its default JSON provider. To configure a custom
+Apache TomEE 7.x uses Johnzon as its default JSON provider. To configure a custom
 provider, list it by service ID in `WEB-INF/openejb-jar.xml`.
 
 ```xml
