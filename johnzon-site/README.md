@@ -40,8 +40,6 @@ remains in place while the community evaluates this prototype.
   IDs for bookmarks. Use `link:{root}/docs/core/[Core]` for site links.
 * Edit the homepage and shared FreeMarker templates in `src/main/site/templates/`.
   CSS, JavaScript, the logo and fonts live under `src/main/site/assets/`.
-* Update `src/main/site/site.properties` when a release ships. Dependency
-  examples use the release version, even on a snapshot branch.
 
 Maven runs `SiteGenerator` once at package time. It reads the AsciidoctorJ
 section tree for navigation and search, then renders each page with FreeMarker.
@@ -51,6 +49,25 @@ a fixture to `sampleValues()` for each new converter. The Mapper guide places
 the table at `// generated converters`.
 
 The reports page links to the existing Maven reports on johnzon.apache.org.
+
+## Release versions
+
+A local build uses the highest stable `v2.x.y` and `v1.x.y` tags available in
+the checkout. With no tags, examples use the reactor version and downloads
+link to Apache's directory. Maven makes no network requests for release discovery.
+
+For publication, resolve both lines once from the Apache distribution directory.
+The script checks that the binary and source archives, checksums and signatures
+are listed. It fails if either line is missing or incomplete.
+
+```sh
+export JOHNZON_RELEASES
+JOHNZON_RELEASES=$(./johnzon-site/releases.sh) || exit 1
+mvn -pl johnzon-site -am -DskipTests clean package
+```
+
+The first version in `JOHNZON_RELEASES` is the current 2.x release. Use its
+`v` tag for aggregate Javadoc. The second version is the 1.x maintenance release.
 
 ## Preview deployments
 

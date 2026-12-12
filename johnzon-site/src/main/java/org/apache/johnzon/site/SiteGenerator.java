@@ -19,7 +19,6 @@
 package org.apache.johnzon.site;
 
 import java.io.IOException;
-import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,7 +27,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -60,10 +58,7 @@ public final class SiteGenerator {
             throw new IllegalArgumentException("Expected a site path such as /preview/");
         }
         final String javadoc = args[4].startsWith("/") ? root + args[4] : args[4];
-        final Properties config = new Properties();
-        try (Reader reader = Files.newBufferedReader(source.resolve("site.properties"))) {
-            config.load(reader);
-        }
+        final Map<String, String> config = Releases.detect(Path.of(args[5]), args[2]);
         final Configuration engine = new Configuration(Configuration.VERSION_2_3_34);
         engine.setDirectoryForTemplateLoading(source.resolve("templates").toFile());
         engine.setDefaultEncoding("UTF-8");
@@ -81,7 +76,7 @@ public final class SiteGenerator {
             for (final Path path : paths.filter(p -> p.toString().endsWith(".adoc")).sorted().collect(Collectors.toList())) {
                 final String uri = content.relativize(path).toString().replace('\\', '/').replaceFirst("\\.adoc$", "/");
                 final String text = Files.readString(path).replace("// generated converters", converters)
-                        .replace("{release}", config.getProperty("release"));
+                        .replace("{release}", config.get("release"));
                 final Document doc = asciidoc.load(text, options);
                 final List<Map<String, Object>> sections = sections(doc, text, root + "/" + uri, index);
                 pages.put(uri, Map.of("uri", uri, "title", doc.getDoctitle(), "description", doc.getAttribute("description", ""),
