@@ -1,0 +1,103 @@
+title=JSON-B
+description=Bind JSON to Java objects with Jakarta JSON Binding 3.0.
+type=page
+status=published
+~~~~~~
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+-->
+
+Use `JsonbBuilder` to create a JSON-B instance. Johnzon uses its
+[Mapper](/docs/mapper/) to convert between JSON and Java objects.
+
+```java
+public class Book {
+    public String title;
+}
+```
+
+```java
+try (var jsonb = JsonbBuilder.create()) {
+    Book book = jsonb.fromJson("{\"title\":\"Dune\"}", Book.class);
+    book.title = "Solaris";
+    System.out.println(jsonb.toJson(book)); // {"title":"Solaris"}
+}
+```
+
+## Johnzon-specific configuration
+
+Pass Johnzon properties to `JsonbConfig.setProperty`. For example, to reject
+input with a field that has no matching Java property, use this configuration.
+
+```java
+var config = new JsonbConfig()
+        .setProperty("johnzon.fail-on-unknown-properties", true);
+try (var jsonb = JsonbBuilder.create(config)) {
+    Book book = jsonb.fromJson(input, Book.class);
+}
+```
+
+| Property | Effect |
+|----------|--------|
+| `johnzon.interfaceImplementationMapping` | `Map<Class, Class>` mapping interfaces to implementations for deserialization. |
+| `johnzon.use-big-decimal-for-object` | Use `BigDecimal` for untyped numbers (`Object`). Set `false` to choose a type based on the number’s size. Default `true`. |
+| `johnzon.support-enum-container-deserialization` | Allow `EnumMap`/`EnumSet` instantiation. Default `true`. |
+| `johnzon.attributeOrder` | `Comparator` instance sorting properties by name. |
+| `johnzon.deduplicateObjects` | Reuse instances when the same object occurs more than once. |
+| `johnzon.supportsPrivateAccess` | Use private constructors/methods carrying `@JsonbCreator`. |
+| `johnzon.fail-on-unknown-properties` | Reject unknown JSON properties. |
+| `johnzon.readAttributeBeforeWrite` | Append to an existing collection when reading JSON. |
+| `johnzon.autoAdjustBuffer` | Resize internal string buffers as needed. |
+| `johnzon.serialize-value-filter` | Filter to skip serializing some values. |
+| `johnzon.cdi.activated` | Toggle CDI support. |
+| `johnzon.accessMode` | Supply a custom access mode. This can disable annotation processing. |
+| `johnzon.accessModeDelegate` | Set the access mode that `JsonbAccessModel` delegates to. |
+| `johnzon.failOnMissingCreatorValues` | Reject input with missing `@JsonbCreator` arguments. |
+| `johnzon.use-biginteger-stringadapter` | Map `BigInteger` as a string. Default `true`. Set `false` for strict JSON-B 3 compliance. |
+| `johnzon.use-bigdecimal-stringadapter` | Map `BigDecimal` as a string. Default `true`. Set `false` for strict JSON-B 3 compliance. |
+
+## JAX-RS provider
+
+For JAX-RS endpoints, register
+`org.apache.johnzon.jaxrs.jsonb.jaxrs.JsonbJaxrsProvider`.
+With `johnzon-core`, the provider can throw
+`jakarta.ws.rs.core.NoContentException` for an empty request body.
+The default depends on the JAX-RS API version. Set
+`throwNoContentExceptionOnEmptyStreams` to override it.
+
+## Integration with JsonValue
+
+Use `JsonValueReader` and `JsonValueWriter` from
+`org.apache.johnzon.jsonb.extension` to convert a JSON-P tree directly to a Java
+object and back. This avoids formatting the tree as text and parsing it again.
+
+```java
+var input = Json.createObjectBuilder().add("title", "Dune").build();
+var reader = new JsonValueReader<Book>(input);
+var writer = new JsonValueWriter();
+
+try (var jsonb = JsonbBuilder.create()) {
+    Book book = jsonb.fromJson(reader, Book.class);
+    jsonb.toJson(book, writer);
+    JsonObject output = writer.getObject();
+}
+```
+
+Custom readers can implement `Supplier<JsonStructure>` and writers can implement
+`Consumer<JsonValue>`. Johnzon also exposes an experimental API for direct
+conversion in `org.apache.johnzon.jsonb.api.experimental.JsonbExtension`.

@@ -1,0 +1,88 @@
+title=JAX-RS
+description=Read request bodies and write JSON responses in REST services.
+type=page
+status=published
+~~~~~~
+<!--
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing,
+  software distributed under the License is distributed on an
+  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  KIND, either express or implied.  See the License for the
+  specific language governing permissions and limitations
+  under the License.
+-->
+
+A JAX-RS provider reads a request body into a Java value and writes the response
+as JSON. Choose a provider from `org.apache.johnzon.jaxrs` based on your resource
+method’s parameter and return types.
+
+| Provider | Use for |
+|----------|---------|
+| `JsrProvider` | JSON-P values such as `JsonObject`, `JsonArray` and other `JsonStructure` types. |
+| `JohnzonProvider` | Java objects handled by the [Johnzon Mapper](/docs/mapper/). |
+| `ConfigurableJohnzonProvider` | The same mapping with setters for configuring `MapperBuilder` options in a container. |
+
+For JSON-B, use [JsonbJaxrsProvider](/docs/jsonb/#jax-rs-provider) from
+`johnzon-jsonb`.
+
+The three providers in the table handle `application/json`. For other media types,
+register the corresponding `Wildcard` class, such as `WildcardJsrProvider`. These
+variants accept `*/json`, `*/*+json`, `*/x-json`, `*/javascript` and
+`*/x-javascript`.
+
+To make `JsrProvider` throw `NoContentException` on an empty request body, set
+the system property `johnzon.jaxrs.jsr.throwNoContentExceptionOnEmptyStreams` to
+`true`.
+
+## TomEE configuration
+
+Apache TomEE uses Johnzon as its default JSON provider. To configure a custom
+provider, list it by service ID in `WEB-INF/openejb-jar.xml`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<openejb-jar>
+  <pojo-deployment class-name="jaxrs-application">
+    <properties>
+      # Use only the providers listed below
+      cxf.jaxrs.skip-provider-scanning = true
+      cxf.jaxrs.providers = johnzon,org.apache.openejb.server.cxf.rs.EJBAccessExceptionMapper
+    </properties>
+  </pojo-deployment>
+</openejb-jar>
+```
+
+Define the matching `johnzon` service in `WEB-INF/resources.xml`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <Service id="johnzon" class-name="org.apache.johnzon.jaxrs.ConfigurableJohnzonProvider">
+    # 1M
+    maxSize = 1048576
+    bufferSize = 1048576
+
+    # Reference the order service below
+    attributeOrder = $order
+
+    # Additional types to ignore
+    ignores = org.apache.cxf.jaxrs.ext.multipart.MultipartBody
+  </Service>
+
+  <Service id="order" class-name="com.company.MyAttributeSorter" />
+
+</resources>
+```
+
+Replace `com.company.MyAttributeSorter` with your own comparator class. Use
+`$id` to refer to another service and `@id` to refer to a resource.
