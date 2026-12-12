@@ -40,8 +40,6 @@ remains in place while the community evaluates this prototype.
   with an index file so links work with directory URLs.
 * `src/main/jbake/templates/` contains the FreeMarker layouts, homepage,
   examples and navigation. `assets/` holds local CSS, JavaScript and fonts.
-* `src/main/jbake/jbake.properties` specifies the releases shown in downloads
-  and copyable dependencies. The reactor version can be a snapshot.
 * `GenerateReference` runs before JBake. It renders all four JSON-B outputs
   and generates the Mapper guide's converter table from the local reactor.
   The table checks both conversion directions with fixed sample values.
@@ -51,6 +49,25 @@ remains in place while the community evaluates this prototype.
 
 Generated inputs and HTML live under `target/`. The build needs neither
 a running service nor a separate frontend installation.
+
+## Release versions
+
+A local build uses the highest stable `v2.x.y` and `v1.x.y` tags available in
+the checkout. With no tags, examples use the reactor version and downloads
+link to Apache's directory. Maven makes no network requests for release discovery.
+
+For publication, resolve both lines once from the Apache distribution directory.
+The script checks that the binary and source archives, checksums and signatures
+are listed. It fails if either line is missing or incomplete.
+
+```sh
+export JOHNZON_RELEASES
+JOHNZON_RELEASES=$(./johnzon-site/releases.sh) || exit 1
+mvn -pl johnzon-site -am -DskipTests clean package
+```
+
+The first version in `JOHNZON_RELEASES` is the current 2.x release. Use its
+`v` tag for aggregate Javadoc. The second version is the 1.x maintenance release.
 
 ## Preview deployments
 

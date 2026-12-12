@@ -17,6 +17,10 @@
   under the License.
 -->
 <#macro release version>
+<#if !version?has_content>
+  <p><a href="https://downloads.apache.org/johnzon/">Browse published releases</a></p>
+  <#return>
+</#if>
 <#local dir = "johnzon/johnzon-" + version>
 <div class="table-wrap">
   <table>

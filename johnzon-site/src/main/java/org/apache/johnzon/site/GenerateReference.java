@@ -68,6 +68,10 @@ public final class GenerateReference {
 
     public static void main(final String[] args) throws Exception {
         final Path input = Path.of(args[0]);
+        final Path module = Path.of(args[3]);
+        final StringBuilder config = new StringBuilder(Files.readString(module.resolve("src/main/jbake/jbake.properties")));
+        Releases.detect(module, args[1]).forEach((key, value) -> config.append(key).append('=').append(value).append('\n'));
+        Files.writeString(input.resolve("jbake.properties"), config);
         converters(input.resolve("content/docs/mapper/converters.inc"), args[1]);
         examples(input.resolve("templates"));
         prism(input.resolve("assets/js"), args[2]);

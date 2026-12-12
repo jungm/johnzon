@@ -54,8 +54,8 @@
     <#assign body = body?replace("<!-- setup -->", setup)?replace("<!-- versions -->", versions)>
   <#elseif uri == "download/">
     <#include "release.ftl">
-    <#assign current><@release config.release/></#assign>
-    <#assign legacy><@release config.legacy/></#assign>
+    <#assign current><@release (config.current)!''/></#assign>
+    <#assign legacy><@release (config.legacy)!''/></#assign>
     <#assign body = body?replace("<!-- current -->", current)?replace("<!-- legacy -->", legacy)>
   </#if>
   ${body}
